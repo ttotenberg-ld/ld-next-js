@@ -12,6 +12,7 @@
     "@launchdarkly/observability": "^0.4.5",
     "@launchdarkly/session-replay": "^0.4.5",
     "launchdarkly-js-client-sdk": "^3.9.0",
+    "launchdarkly-react-client-sdk": "^3.7.0",
     "next": "^15",
     "react": "^18",
     "react-dom": "^18"

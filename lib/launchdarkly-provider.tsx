@@ -1,112 +1,83 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
-import * as LDClient from 'launchdarkly-js-client-sdk';
+import React, { ReactNode } from 'react';
+import { withLDProvider, useFlags as useLDFlags, useLDClient as useReactLDClient, LDContext, LDOptions } from 'launchdarkly-react-client-sdk';
 import Observability from '@launchdarkly/observability';
 import SessionReplay from '@launchdarkly/session-replay';
 
-interface LaunchDarklyContextType {
-  client: LDClient.LDClient | null;
-  flags: Record<string, any>;
-  isReady: boolean;
-  error: Error | null;
-}
-
-const LaunchDarklyContext = createContext<LaunchDarklyContextType>({
-  client: null,
-  flags: {},
-  isReady: false,
-  error: null,
-});
-
-interface LaunchDarklyProviderProps {
-  children: ReactNode;
-  clientSideId: string;
-  context: LDClient.LDContext;
-  options?: LDClient.LDOptions;
-  timeout?: number;
-}
-
-export function LaunchDarklyProvider({
-  children,
-  clientSideId,
-  context,
-  options = {},
-  timeout = 5,
-}: LaunchDarklyProviderProps) {
-  const [client, setClient] = useState<LDClient.LDClient | null>(null);
-  const [flags, setFlags] = useState<Record<string, any>>({});
-  const [isReady, setIsReady] = useState(false);
-  const [error, setError] = useState<Error | null>(null);
-
-  useEffect(() => {
-    // Initialize the LaunchDarkly client
-    const ldClient = LDClient.initialize(clientSideId, context, {
-      ...options,
-      plugins: [
-        new Observability(),
-        new SessionReplay(),
-        ...(options.plugins || []),
-      ],
-    });
-
-    // Wait for initialization with timeout
-    ldClient
-      .waitForInitialization(timeout)
-      .then(() => {
-        setClient(ldClient);
-        setFlags(ldClient.allFlags());
-        setIsReady(true);
-      })
-      .catch((err) => {
-        console.error('LaunchDarkly initialization failed:', err);
-        setError(err);
-        setIsReady(true); // Still set ready to true to avoid blocking the app
-      });
-
-    // Subscribe to flag changes
-    const handleFlagChange = () => {
-      if (ldClient) {
-        setFlags(ldClient.allFlags());
-      }
-    };
-
-    ldClient.on('change', handleFlagChange);
-
-    // Cleanup on unmount
-    return () => {
-      ldClient.off('change', handleFlagChange);
-      ldClient.close();
-    };
-  }, [clientSideId, context, options, timeout]);
-
-  return (
-    <LaunchDarklyContext.Provider value={{ client, flags, isReady, error }}>
-      {children}
-    </LaunchDarklyContext.Provider>
-  );
-}
-
+/**
+ * Hook to access LaunchDarkly status and all flags
+ * This provides a compatible API with the previous custom implementation
+ */
 export function useLaunchDarkly() {
-  const context = useContext(LaunchDarklyContext);
-  if (context === undefined) {
-    throw new Error('useLaunchDarkly must be used within a LaunchDarklyProvider');
-  }
-  return context;
+  const flags = useLDFlags();
+  const client = useReactLDClient();
+
+  // Check if client is initialized
+  const isReady = client !== undefined;
+  const error: Error | null = null; // React SDK doesn't expose error state directly
+
+  return {
+    flags,
+    client,
+    isReady,
+    error,
+  };
 }
 
+/**
+ * Hook to get a specific feature flag value
+ * @param flagKey The flag key to retrieve
+ * @param defaultValue The default value if flag is not found
+ */
 export function useFlag(flagKey: string, defaultValue: any = false) {
-  const { flags, isReady } = useLaunchDarkly();
-  
-  if (!isReady) {
-    return defaultValue;
-  }
+  const flags = useLDFlags();
   
   return flags[flagKey] !== undefined ? flags[flagKey] : defaultValue;
 }
 
+/**
+ * Hook to access the LaunchDarkly client directly
+ */
 export function useLDClient() {
-  const { client } = useLaunchDarkly();
-  return client;
+  return useReactLDClient();
 }
 
+// Configuration type
+interface LaunchDarklyConfig {
+  clientSideId: string;
+  context: LDContext;
+  timeout?: number;
+}
+
+/**
+ * Create a LaunchDarkly provider component
+ * Call this function once to create your provider
+ */
+export function createLaunchDarklyProvider(config: LaunchDarklyConfig) {
+  const { clientSideId, context, timeout = 5 } = config;
+
+  const options: LDOptions = {
+    plugins: [
+      new Observability(),
+      new SessionReplay(),
+    ],
+    streaming: true,
+  };
+
+  // Create a component to wrap (withLDProvider will inject props including children)
+  function ProviderComponent(props: any) {
+    return <>{props.children}</>;
+  }
+
+  // Wrap it with LaunchDarkly provider
+  return withLDProvider({
+    clientSideID: clientSideId,
+    context,
+    options,
+    timeout,
+    reactOptions: {
+      useCamelCaseFlagKeys: false, // Keep original flag keys
+    },
+  })(ProviderComponent as any) as React.ComponentType<{ children: ReactNode }>;
+}

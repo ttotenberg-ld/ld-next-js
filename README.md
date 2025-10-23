@@ -1,6 +1,6 @@
 # Next.js + LaunchDarkly Integration
 
-A modern Next.js 15 application with LaunchDarkly feature flag management.
+A modern Next.js 15 application with LaunchDarkly feature flag management using the official **React Web SDK**.
 
 ## 🎯 Quick Start
 
@@ -40,9 +40,10 @@ See [LAUNCHDARKLY_SETUP.md](./LAUNCHDARKLY_SETUP.md) for detailed documentation 
 - ✅ Next.js 15 with App Router
 - ✅ TypeScript
 - ✅ Tailwind CSS
-- ✅ LaunchDarkly client-side SDK
+- ✅ LaunchDarkly **React Web SDK** (official React SDK)
 - ✅ Feature flag management with real-time updates
 - ✅ Observability and Session Replay plugins
+- ✅ React hooks: `useFlags`, `useFlag`, `useLDClient`
 - ✅ Dark mode support
 - ✅ Responsive design
 
@@ -93,7 +94,8 @@ export default function MyComponent() {
 ## 🔗 Links
 
 - [LaunchDarkly Dashboard](https://app.launchdarkly.com)
-- [LaunchDarkly JavaScript SDK Docs](https://docs.launchdarkly.com/sdk/client-side/javascript)
+- [LaunchDarkly React Web SDK Docs](https://docs.launchdarkly.com/sdk/client-side/react/react-web)
+- [LaunchDarkly React SDK API Reference](https://launchdarkly.github.io/react-client-sdk/)
 - [Next.js Documentation](https://nextjs.org/docs)
 
 ## 📝 Available Scripts

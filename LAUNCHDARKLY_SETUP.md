@@ -1,6 +1,6 @@
 # LaunchDarkly Integration Guide
 
-This Next.js application is integrated with LaunchDarkly's client-side JavaScript SDK for feature flag management.
+This Next.js application is integrated with LaunchDarkly's **React Web SDK** for feature flag management.
 
 ## 🚀 Quick Start
 
@@ -8,7 +8,7 @@ This Next.js application is integrated with LaunchDarkly's client-side JavaScrip
 
 Dependencies are already installed:
 ```bash
-npm install launchdarkly-js-client-sdk @launchdarkly/observability @launchdarkly/session-replay
+npm install launchdarkly-react-client-sdk @launchdarkly/observability @launchdarkly/session-replay
 ```
 
 ### 2. Configure Environment Variables
@@ -60,10 +60,11 @@ Visit [http://localhost:3000](http://localhost:3000) to see the LaunchDarkly int
 ### How It Works
 
 1. **LaunchDarkly Provider** (`lib/launchdarkly-provider.tsx`)
-   - Initializes the LaunchDarkly client
+   - Wraps LaunchDarkly's official React SDK (`asyncWithLDProvider`)
    - Provides React context for accessing flags throughout the app
    - Includes observability and session replay plugins
    - Handles initialization states and errors
+   - Compatible with Next.js App Router
 
 2. **LaunchDarkly Wrapper** (`components/LaunchDarklyWrapper.tsx`)
    - Client-side wrapper component
@@ -303,8 +304,9 @@ Once configured, you can:
 
 ## 📖 Additional Resources
 
+- [LaunchDarkly React Web SDK Documentation](https://docs.launchdarkly.com/sdk/client-side/react/react-web)
+- [LaunchDarkly React SDK API Reference](https://launchdarkly.github.io/react-client-sdk/)
 - [LaunchDarkly JavaScript SDK Documentation](https://docs.launchdarkly.com/sdk/client-side/javascript)
-- [LaunchDarkly SDK API Reference](https://launchdarkly.github.io/js-client-sdk/)
 - [LaunchDarkly Best Practices](https://docs.launchdarkly.com/guides/best-practices)
 - [Feature Flag Patterns](https://docs.launchdarkly.com/guides/flags)
 

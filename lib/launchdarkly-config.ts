@@ -1,4 +1,4 @@
-import type { LDContext } from 'launchdarkly-js-client-sdk';
+import type { LDContext } from 'launchdarkly-react-client-sdk';
 
 /**
  * LaunchDarkly configuration

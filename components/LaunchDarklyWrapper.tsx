@@ -1,8 +1,8 @@
 'use client';
 
-import { LaunchDarklyProvider } from '@/lib/launchdarkly-provider';
+import { createLaunchDarklyProvider } from '@/lib/launchdarkly-provider';
 import { LAUNCHDARKLY_CLIENT_SIDE_ID, getDefaultLDContext } from '@/lib/launchdarkly-config';
-import { ReactNode } from 'react';
+import { ReactNode, useMemo } from 'react';
 
 interface LaunchDarklyWrapperProps {
   children: ReactNode;
@@ -20,17 +20,16 @@ export default function LaunchDarklyWrapper({ children }: LaunchDarklyWrapperPro
 
   const context = getDefaultLDContext();
 
-  return (
-    <LaunchDarklyProvider
-      clientSideId={LAUNCHDARKLY_CLIENT_SIDE_ID}
-      context={context}
-      timeout={5}
-      options={{
-        streaming: true, // Enable real-time streaming connection for flag updates
-      }}
-    >
-      {children}
-    </LaunchDarklyProvider>
+  // Create the provider component (memoized to avoid recreating on each render)
+  const LDProvider = useMemo(
+    () => createLaunchDarklyProvider({
+      clientSideId: LAUNCHDARKLY_CLIENT_SIDE_ID,
+      context,
+      timeout: 5,
+    }),
+    [context]
   );
+
+  return <LDProvider>{children}</LDProvider>;
 }
 

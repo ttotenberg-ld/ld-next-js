@@ -21,11 +21,12 @@ export default function FeatureFlagDemo() {
     );
   }
 
+  // Note: React SDK doesn't expose error state, so this check may not be needed
   if (error) {
     return (
       <Card title="⚠️ LaunchDarkly Status">
         <p className="text-red-600 dark:text-red-400">
-          Error initializing LaunchDarkly: {error.message}
+          Error initializing LaunchDarkly
         </p>
         <p className="text-sm text-gray-600 dark:text-gray-400 mt-2">
           Make sure you've set NEXT_PUBLIC_LAUNCHDARKLY_CLIENT_SIDE_ID in your .env.local file.
