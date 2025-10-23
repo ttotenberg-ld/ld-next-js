@@ -40,10 +40,11 @@ See [LAUNCHDARKLY_SETUP.md](./LAUNCHDARKLY_SETUP.md) for detailed documentation 
 - ✅ Next.js 15 with App Router
 - ✅ TypeScript
 - ✅ Tailwind CSS
-- ✅ LaunchDarkly **React Web SDK** (official React SDK)
+- ✅ LaunchDarkly **React Web SDK** (official React SDK with `withLDProvider`)
 - ✅ Feature flag management with real-time updates
-- ✅ Observability and Session Replay plugins
-- ✅ React hooks: `useFlags`, `useFlag`, `useLDClient`
+- ✅ Observability and Session Replay plugins (pre-configured)
+- ✅ React hooks: `useFlag`, `useLaunchDarkly`, `useLDClient`
+- ✅ Original flag keys preserved (not camel-cased)
 - ✅ Dark mode support
 - ✅ Responsive design
 

@@ -60,20 +60,43 @@ Visit [http://localhost:3000](http://localhost:3000) to see the LaunchDarkly int
 ### How It Works
 
 1. **LaunchDarkly Provider** (`lib/launchdarkly-provider.tsx`)
-   - Wraps LaunchDarkly's official React SDK (`asyncWithLDProvider`)
+   - Uses LaunchDarkly's official React SDK with `withLDProvider` HOC
+   - Exports `createLaunchDarklyProvider` to create the provider component
    - Provides React context for accessing flags throughout the app
-   - Includes observability and session replay plugins
-   - Handles initialization states and errors
+   - Includes observability and session replay plugins pre-configured
+   - Handles initialization states (error state not exposed by React SDK)
    - Compatible with Next.js App Router
+   - Flag keys are kept in original format (not camel-cased)
 
 2. **LaunchDarkly Wrapper** (`components/LaunchDarklyWrapper.tsx`)
    - Client-side wrapper component
+   - Calls `createLaunchDarklyProvider` to generate the provider
    - Configures the provider with environment variables
    - Gracefully handles missing configuration
 
 3. **Root Layout** (`app/layout.tsx`)
    - Wraps the entire application with LaunchDarkly provider
    - Makes flags available to all components
+
+### Implementation Details
+
+The provider uses the React SDK's `withLDProvider` Higher-Order Component (HOC) pattern:
+
+```typescript
+// In lib/launchdarkly-provider.tsx
+export function createLaunchDarklyProvider(config) {
+  return withLDProvider({
+    clientSideID: config.clientSideId,
+    context: config.context,
+    options: { /* observability, streaming, etc */ },
+    reactOptions: {
+      useCamelCaseFlagKeys: false, // Keep original flag keys
+    },
+  })(ProviderComponent);
+}
+```
+
+This approach ensures proper context propagation in Next.js App Router and allows the React SDK hooks (`useFlags`, `useLDClient`) to work correctly.
 
 ## 🎯 Using Feature Flags
 
@@ -160,18 +183,20 @@ export default function MyComponent() {
 import { useLaunchDarkly } from '@/lib/launchdarkly-provider';
 
 export default function MyComponent() {
-  const { flags, isReady, error, client } = useLaunchDarkly();
+  const { flags, isReady, client } = useLaunchDarkly();
   
   if (!isReady) return <div>Loading...</div>;
-  if (error) return <div>Error: {error.message}</div>;
   
   return (
     <div>
       <p>Feature enabled: {String(flags['my-feature'])}</p>
+      <p>All flags: {JSON.stringify(flags, null, 2)}</p>
     </div>
   );
 }
 ```
+
+**Note:** The React SDK doesn't expose error state directly. If initialization fails, the SDK will continue with default flag values.
 
 ### Method 4: Using the LaunchDarkly Client Directly
 
@@ -237,29 +262,33 @@ const context = {
 
 ### SDK Options
 
-The implementation already includes `streaming: true` for real-time flag updates. You can customize additional options in `components/LaunchDarklyWrapper.tsx`:
+The current implementation has pre-configured options in `lib/launchdarkly-provider.tsx`:
 
-```tsx
-<LaunchDarklyProvider
-  clientSideId={LAUNCHDARKLY_CLIENT_SIDE_ID}
-  context={context}
-  timeout={5}
-  options={{
-    streaming: true,           // ✅ Already enabled - real-time flag updates
-    bootstrap: 'localStorage', // Cache flags in browser storage
-    sendEvents: true,          // Send analytics events
-    streamReconnectDelay: 1000, // Reconnect delay in ms (default: 1000)
-    evaluationReasons: true,   // Include evaluation reasons for debugging
-  }}
->
-  {children}
-</LaunchDarklyProvider>
+- ✅ **Streaming enabled** - Real-time flag updates via streaming connection
+- ✅ **Observability plugin** - Automatic metrics and monitoring
+- ✅ **Session Replay plugin** - Debug user sessions
+- ✅ **Original flag keys** - Flag keys are not camel-cased for better code references compatibility
+
+To customize SDK options, modify the `options` object in `lib/launchdarkly-provider.tsx`:
+
+```typescript
+const options: LDOptions = {
+  plugins: [
+    new Observability(),
+    new SessionReplay(),
+  ],
+  streaming: true,           // ✅ Already enabled - real-time flag updates
+  bootstrap: 'localStorage', // Cache flags in browser storage
+  sendEvents: true,          // Send analytics events
+  streamReconnectDelay: 1000, // Reconnect delay in ms (default: 1000)
+  evaluationReasons: true,   // Include evaluation reasons for debugging
+};
 ```
 
 **Available streaming options:**
-- `streaming: true` - Always maintain streaming connection (recommended)
+- `streaming: true` - Always maintain streaming connection (recommended, currently enabled)
 - `streaming: false` - Never use streaming
-- `streaming: undefined` - Only stream when listening to change events (default behavior)
+- `streaming: undefined` - Only stream when listening to change events
 
 ## 📊 Features Included
 
